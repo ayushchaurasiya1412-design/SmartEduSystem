@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notice Board - SmartEdu System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Using Lucide Icons for clean SVGs -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-left">
+                    <h1 class="page-title">Notice Board</h1>
+                </div>
+                <div class="nav-right" style="gap: 15px;">
+                    <!-- Admin Only Buttons -->
+                    <button class="btn btn-outline admin-only" id="openTrashBtn" style="color: #6b7280; border-color: #d1d5db;" title="View Deleted Notices">
+                        <i data-lucide="trash"></i>
+                        Trash History
+                    </button>
+                    <button class="btn btn-primary admin-only" id="openModalBtn">
+                        <i data-lucide="plus"></i>
+                        Add Notice
+                    </button>
+                    <!-- User Profile Mock -->
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=Admin+User&background=3B82F6&color=fff" alt="Profile" class="avatar">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Content -->
+            <div class="content-scrollable">
+                <div class="notices-grid" id="noticesGrid">
+                    <!-- Cards will be dynamically injected by JS -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Adding/Editing Notice -->
+    <div class="modal-overlay" id="addNoticeModal">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2 id="noticeModalTitle">Create New Notice</h2>
+                <button class="close-btn" id="closeModalBtn" aria-label="Close Modal" title="Close">
+                    <i data-lucide="x"></i>
+                </button>
+            </header>
+            <form class="notice-form" id="noticeForm">
+                <div class="form-group">
+                    <label for="noticeTitle">Notice Title</label>
+                    <input type="text" id="noticeTitle" placeholder="Enter an informative title" required>
+                </div>
+                <div class="form-group">
+                    <label for="noticeDesc">Description</label>
+                    <textarea id="noticeDesc" rows="4" placeholder="Type the main contents of the notice here..." required></textarea>
+                </div>
+                <div class="form-group row">
+                    <div class="form-col">
+                        <label for="noticeDate">Date</label>
+                        <input type="date" id="noticeDate" required>
+                    </div>
+                    <div class="form-col">
+                        <label for="noticeFile">Attachment (Optional)</label>
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="noticeFile" class="file-input">
+                            <div class="file-upload-btn">
+                                <i data-lucide="upload-cloud"></i>
+                                <span>Browse file</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="noticeSubmitBtn">Publish Notice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Trash History -->
+    <div class="modal-overlay" id="trashModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <header class="modal-header">
+                <h2>Trash History</h2>
+                <button class="close-btn" id="closeTrashModalBtn" aria-label="Close Trash" title="Close">
+                    <i data-lucide="x"></i>
+                </button>
+            </header>
+            <div style="padding: 10px 0; max-height: 400px; overflow-y: auto;">
+                <ul id="trashList" style="list-style: none; padding: 0; margin: 0; display:flex; flex-direction:column; gap: 10px;">
+                    <!-- Trash items load here -->
+                </ul>
+            </div>
+            <div class="modal-actions" style="margin-top: 15px;">
+                <button type="button" class="btn btn-outline" id="cancelTrashBtn">Close</button>
+                <button type="button" class="btn btn-outline" id="emptyTrashBtn" style="color: #ef4444; border-color: #ef4444;">Empty Trash</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal Logic
+        const modal = document.getElementById('addNoticeModal');
+        const trashModal = document.getElementById('trashModal');
+        const openBtn = document.getElementById('openModalBtn');
+        const openTrashBtn = document.getElementById('openTrashBtn');
+        const form = document.getElementById('noticeForm');
+        
+        let currentEditId = null;
+
+        function openNoticeModal(id = null) {
+            currentEditId = id;
+            modal.classList.add('active');
+            
+            const titleEl = document.getElementById('noticeModalTitle');
+            const submitBtn = document.getElementById('noticeSubmitBtn');
+            const dateInput = document.getElementById('noticeDate');
+
+            if (id) {
+                titleEl.textContent = 'Edit Notice';
+                submitBtn.textContent = 'Update Notice';
+                
+                const n = notices.find(x => x.id === id);
+                if (n) {
+                    document.getElementById('noticeTitle').value = n.title;
+                    document.getElementById('noticeDesc').value = n.desc;
+                    
+                    let isoDate = '';
+                    try {
+                        const d = new Date(n.date);
+                        if (!isNaN(d)) isoDate = d.toISOString().split('T')[0];
+                    } catch(e) {}
+                    dateInput.value = isoDate;
+                }
+            } else {
+                titleEl.textContent = 'Create New Notice';
+                submitBtn.textContent = 'Publish Notice';
+                form.reset();
+                dateInput.valueAsDate = new Date();
+            }
+        }
+
+        function closeModals() {
+            modal.classList.remove('active');
+            trashModal.classList.remove('active');
+            currentEditId = null;
+        }
+
+        openBtn.addEventListener('click', () => openNoticeModal(null));
+        openTrashBtn.addEventListener('click', () => {
+            renderTrash();
+            trashModal.classList.add('active');
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeModals);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeModals);
+        document.getElementById('closeTrashModalBtn').addEventListener('click', closeModals);
+        document.getElementById('cancelTrashBtn').addEventListener('click', closeModals);
+
+        [modal, trashModal].forEach(m => {
+            m.addEventListener('click', (e) => {
+                if (e.target === m) closeModals();
+            });
+        });
+
+        // Data array & LocalStorage Logic
+        let notices = [];
+        let deletedNotices = [];
+        
+        const defaultNotices = [
+            { id: 1, title: 'Final Semester Exam Schedule Released', desc: 'The schedule for the final semester examinations is now available. Please download the attached PDF to review your exam dates, times, and rules.', date: 'Oct 24, 2026', tag: 'Important', hasAttachment: true, isNew: true },
+            { id: 2, title: 'Hackathon Registration Open', desc: 'Registration for the annual CodeFest Hackathon is now open. Teams of up to 4 can register. Exciting prizes up to $5000 to be won. Find more info inside.', date: 'Oct 20, 2026', tag: 'Events', hasAttachment: false, isNew: false },
+            { id: 3, title: 'New Course Available: Machine Learning', desc: 'We have introduced a new elective on applied Machine Learning. This covers neural networks and PyTorch basics. Mentors are already assigned.', date: 'Oct 18, 2026', tag: 'Academic', hasAttachment: false, isNew: false },
+            { id: 4, title: 'Campus Maintenance Tomorrow', desc: 'There will be routine maintenance in the server lab tomorrow from 10 AM to 2 PM. During this time, physical lab access will be restricted.', date: 'Oct 15, 2026', tag: 'General', hasAttachment: true, isNew: false }
+        ];
+
+        function loadNotices() {
+            const stored = localStorage.getItem('smartedu_notices');
+            if (stored) {
+                notices = JSON.parse(stored);
+            } else {
+                notices = [...defaultNotices];
+                saveNotices();
+            }
+            
+            const storedTrash = localStorage.getItem('smartedu_deleted_notices');
+            if (storedTrash) deletedNotices = JSON.parse(storedTrash);
+            
+            renderNotices();
+        }
+
+        function saveNotices() {
+            localStorage.setItem('smartedu_notices', JSON.stringify(notices));
+        }
+
+        function saveTrash() {
+            localStorage.setItem('smartedu_deleted_notices', JSON.stringify(deletedNotices));
+        }
+
+        function renderNotices() {
+            const grid = document.getElementById('noticesGrid');
+            grid.innerHTML = '';
+            
+            notices.forEach(notice => {
+                const actionHtml = notice.hasAttachment ? '<i data-lucide="paperclip" class="attachment-icon" title="Has attachment"></i>' : '';
+                
+                const actionBtnsHtml = `
+                    <button class="btn btn-outline admin-only edit-btn" data-id="${notice.id}" style="padding: 0.2rem 0.6rem; margin-left: 10px; border: none; color: #3b82f6; cursor: pointer;" title="Edit">
+                        <i data-lucide="edit" style="width: 1rem; height: 1rem;"></i>
+                    </button>
+                    <button class="btn btn-outline admin-only delete-btn" data-id="${notice.id}" style="padding: 0.2rem 0.6rem; margin-left: 5px; border: none; color: #ef4444; cursor: pointer;" title="Move to Trash">
+                        <i data-lucide="trash-2" style="width: 1rem; height: 1rem;"></i>
+                    </button>
+                `;
+
+                const cardHtml = `
+                    <article class="notice-card ${notice.isNew ? 'new-notice' : ''}" data-id="${notice.id}">
+                        <div class="notice-header" style="display:flex; align-items:center;">
+                            <span class="notice-date">${notice.date}</span>
+                            <div class="notice-actions" style="display:flex; align-items:center; flex:1;">
+                                <div style="margin-left: 10px;">${actionHtml}</div>
+                                <div style="margin-left: auto;">${actionBtnsHtml}</div>
+                            </div>
+                        </div>
+                        <h3 class="notice-title">${notice.title}</h3>
+                        <p class="notice-desc">${notice.desc}</p>
+                        <div class="notice-footer">
+                            <span class="tag ${notice.tag === 'Important' ? 'important' : ''}">${notice.tag}</span>
+                        </div>
+                    </article>
+                `;
+                grid.innerHTML += cardHtml;
+            });
+
+            // Re-apply role based logic for newly rendered buttons
+            const role = localStorage.getItem('userRole') || 'mentee';
+            if (role === 'mentee') {
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function renderTrash() {
+            const list = document.getElementById('trashList');
+            list.innerHTML = '';
+            
+            if (deletedNotices.length === 0) {
+                list.innerHTML = '<li style="text-align:center; color:#6b7280; padding:20px;">Trash is empty.</li>';
+                return;
+            }
+
+            deletedNotices.forEach(notice => {
+                list.innerHTML += `
+                    <li style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <strong style="display:block; font-size: 0.95rem; color: #111827;">${notice.title}</strong>
+                            <small style="color: #6b7280;">${notice.date}</small>
+                        </div>
+                        <button class="btn btn-outline restore-btn" data-id="${notice.id}" style="padding: 0.3rem 0.8rem; border-color: #10b981; color: #10b981;">
+                            <i data-lucide="refresh-cw" class="icon-sm"></i> Restore
+                        </button>
+                    </li>
+                `;
+            });
+            
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadNotices();
+            
+            // Edit & Delete delegation
+            document.getElementById('noticesGrid').addEventListener('click', (e) => {
+                const delBtn = e.target.closest('.delete-btn');
+                const editBtn = e.target.closest('.edit-btn');
+                
+                if (editBtn) {
+                    e.preventDefault();
+                    const id = parseInt(editBtn.getAttribute('data-id'));
+                    openNoticeModal(id);
+                } 
+                else if (delBtn) {
+                    e.preventDefault();
+                    if(confirm("Move this notice to Trash?")) {
+                        const id = parseInt(delBtn.getAttribute('data-id'));
+                        const noticeToDel = notices.find(n => n.id === id);
+                        
+                        if(noticeToDel) {
+                            deletedNotices.push(noticeToDel);
+                            saveTrash();
+                            
+                            notices = notices.filter(n => n.id !== id);
+                            saveNotices();
+                            renderNotices();
+                        }
+                    }
+                }
+            });
+
+            // Trash Restore delegation
+            document.getElementById('trashList').addEventListener('click', (e) => {
+                const resBtn = e.target.closest('.restore-btn');
+                if (resBtn) {
+                    const id = parseInt(resBtn.getAttribute('data-id'));
+                    const noticeToRes = deletedNotices.find(n => n.id === id);
+                    
+                    if(noticeToRes) {
+                        notices.unshift(noticeToRes);
+                        saveNotices();
+                        
+                        deletedNotices = deletedNotices.filter(n => n.id !== id);
+                        saveTrash();
+                        
+                        renderNotices();
+                        renderTrash();
+                    }
+                }
+            });
+
+            // Empty Trash
+            document.getElementById('emptyTrashBtn').addEventListener('click', () => {
+                if(deletedNotices.length > 0 && confirm("Are you sure you want to permanently delete all items in the trash? This cannot be undone.")) {
+                    deletedNotices = [];
+                    saveTrash();
+                    renderTrash();
+                }
+            });
+        });
+
+        // Form submission (Add & Edit)
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('noticeTitle').value;
+            const desc = document.getElementById('noticeDesc').value;
+            const dateInput = document.getElementById('noticeDate').value;
+            const fileInput = document.getElementById('noticeFile');
+            const hasAttachment = fileInput.files.length > 0;
+            
+            let formattedDate = dateInput;
+            if (dateInput) {
+                const dateObj = new Date(dateInput);
+                const options = { month: 'short', day: 'numeric', year: 'numeric' };
+                formattedDate = dateObj.toLocaleDateString('en-US', options);
+            }
+
+            if (currentEditId) {
+                // Update
+                const index = notices.findIndex(n => n.id === currentEditId);
+                if (index > -1) {
+                    notices[index] = {
+                        ...notices[index],
+                        title,
+                        desc,
+                        date: formattedDate,
+                        hasAttachment: hasAttachment || notices[index].hasAttachment 
+                    };
+                }
+            } else {
+                // Create
+                const newNotice = {
+                    id: Date.now(),
+                    title: title,
+                    desc: desc,
+                    date: formattedDate,
+                    tag: 'General',
+                    hasAttachment: hasAttachment,
+                    isNew: true
+                };
+                notices.unshift(newNotice);
+            }
+            
+            saveNotices();
+            renderNotices();
+            closeModals();
+            
+            setTimeout(() => {
+                alert(currentEditId ? 'Notice updated successfully!' : 'Notice published successfully!');
+            }, 300);
+        });
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

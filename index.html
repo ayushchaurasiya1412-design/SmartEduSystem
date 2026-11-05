@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEdu System - Login</title>
+    <meta name="description" content="Login to the SmartEdu Student Mentoring System">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="split-screen">
+        <!-- Left Side: Information Panel -->
+        <section class="left-panel">
+            <div class="content-wrapper">
+                <header class="panel-header">
+                    <h1 class="main-heading">Welcome, to</h1>
+                    <h2 class="sub-heading">Student Mentoring System</h2>
+                </header>
+                <div class="illustration-container">
+                    <img src="illustration.png" alt="Student working on laptop" class="illustration">
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Side: Login Panel -->
+        <section class="right-panel">
+            <div class="login-container">
+                <h2 class="login-title">Select your role</h2>
+                <form class="role-form" id="roleSelectionForm">
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="role" value="admin" checked>
+                            <span class="custom-radio"></span>
+                            <span class="radio-label">Admin</span>
+                        </label>
+                        
+                        <label class="radio-option">
+                            <input type="radio" name="role" value="mentor">
+                            <span class="custom-radio"></span>
+                            <span class="radio-label">Mentor</span>
+                        </label>
+
+                        <label class="radio-option">
+                            <input type="radio" name="role" value="mentee">
+                            <span class="custom-radio"></span>
+                            <span class="radio-label">Mentee</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        Next 
+                        <span class="arrow">&rarr;</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+    <script>
+        document.getElementById('roleSelectionForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const selectedRole = formData.get('role');
+            localStorage.setItem('userRole', selectedRole);
+            
+            // Redirect to respective dashboard
+            setTimeout(() => {
+                if (selectedRole === 'admin') {
+                    window.location.href = 'admin-dashboard.html';
+                } else if (selectedRole === 'mentor') {
+                    window.location.href = 'mentor-dashboard.html';
+                } else {
+                    window.location.href = 'student-dashboard.html';
+                }
+            }, 300);
+            
+            // Add a simple animation effect on click
+            const btn = document.getElementById('submitBtn');
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                btn.style.transform = 'translateY(-2px)';
+            }, 100);
+        });
+    </script>
+</body>
+</html>

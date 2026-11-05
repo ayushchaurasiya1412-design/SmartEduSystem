@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Analysis - SmartEdu System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Using Lucide Icons for clean SVGs -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-left">
+                    <h1 class="page-title">Performance Analysis</h1>
+                </div>
+                <div class="nav-right">
+                    <button class="btn btn-outline">
+                        <i data-lucide="download"></i>
+                        Export Report
+                    </button>
+                    <!-- User Profile Mock -->
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=Admin+User&background=3B82F6&color=fff" alt="Profile"
+                            class="avatar">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Content -->
+            <div class="content-scrollable">
+                <div class="performance-container">
+
+                    <!-- Summary Cards -->
+                    <div class="summary-cards">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue-100">
+                                <i data-lucide="award"></i>
+                            </div>
+                            <div class="stat-info">
+                                <p>Total Marks</p>
+                                <h3>70/1000</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-green-100">
+                                <i data-lucide="trending-up"></i>
+                            </div>
+                            <div class="stat-info">
+                                <p>Average Score</p>
+                                <h3>85%</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-yellow-100">
+                                <i data-lucide="calendar-check"></i>
+                            </div>
+                            <div class="stat-info">
+                                <p>Attendance %</p>
+                                <h3>92%</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3 class="card-heading">Marks Over Time</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="lineChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h3 class="card-heading">Subject-wise Performance</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="barChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Performance Table -->
+                    <div class="table-card">
+                        <h3 class="card-heading">Recent Assessments</h3>
+                        <div class="table-responsive">
+                            <table class="performance-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Subject</th>
+                                        <th>Assessment Topic</th>
+                                        <th>Marks</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Oct 20, 2026</td>
+                                        <td>Mathematics</td>
+                                        <td>Calculus Midterm</td>
+                                        <td class="table-marks">88/100</td>
+                                        <td><span class="status-badge excellent">Excellent</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Oct 15, 2026</td>
+                                        <td>Physics</td>
+                                        <td>Quantum Mechanics</td>
+                                        <td class="table-marks">75/100</td>
+                                        <td><span class="status-badge good">Good</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Oct 10, 2026</td>
+                                        <td>Computer Science</td>
+                                        <td>Data Structures</td>
+                                        <td class="table-marks">95/100</td>
+                                        <td><span class="status-badge excellent">Excellent</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Oct 05, 2026</td>
+                                        <td>Chemistry</td>
+                                        <td>Organic Lab Report</td>
+                                        <td class="table-marks">60/100</td>
+                                        <td><span class="status-badge average">Average</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Sep 28, 2026</td>
+                                        <td>Engineering Graphics</td>
+                                        <td>CAD Project</td>
+                                        <td class="table-marks">82/100</td>
+                                        <td><span class="status-badge good">Good</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Chart configuration with soft colors (blue, green, yellow theme)
+        const blueColor = 'rgba(59, 130, 246, 0.8)';
+        const greenColor = 'rgba(16, 185, 129, 0.8)';
+        const yellowColor = 'rgba(245, 158, 11, 0.8)';
+        const gridColor = '#f3f4f6';
+
+        // Font family for charts
+        Chart.defaults.font.family = "'Poppins', sans-serif";
+        Chart.defaults.color = "#6B7280";
+
+        // Line Chart - Marks over time
+        const lineCtx = document.getElementById('lineChart').getContext('2d');
+        const lineGradient = lineCtx.createLinearGradient(0, 0, 0, 400);
+        lineGradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
+        lineGradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Overall Marks (%)',
+                    data: [70, 75, 72, 80, 85, 88],
+                    borderColor: '#3B82F6',
+                    backgroundColor: lineGradient,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#3B82F6',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    tension: 0.4 // Smooth curves
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1F2937',
+                        padding: 12,
+                        cornerRadius: 8,
+                        titleFont: { size: 13 },
+                        bodyFont: { size: 14, weight: 'bold' }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: gridColor },
+                        ticks: { stepSize: 20 }
+                    }
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                }
+            }
+        });
+
+        // Bar Chart - Subject-wise Performance
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Math', 'Physics', 'CS', 'Chemistry', 'Graphics'],
+                datasets: [{
+                    label: 'Score',
+                    data: [88, 75, 95, 60, 82],
+                    backgroundColor: [
+                        blueColor,
+                        greenColor,
+                        blueColor,
+                        yellowColor,
+                        greenColor
+                    ],
+                    borderRadius: 6,
+                    barPercentage: 0.6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1F2937',
+                        padding: 12,
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: gridColor },
+                        ticks: { stepSize: 20 }
+                    }
+                }
+            }
+        });
+    </script>
+    <script src="app.js"></script>
+</body>
+
+</html>

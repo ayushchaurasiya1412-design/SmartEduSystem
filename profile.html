@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - SmartEdu System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        /* Profile Specific Styles */
+        .profile-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Top Profile Banner Card */
+        .profile-banner {
+            background: #fff;
+            border-radius: 16px;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            position: relative;
+            margin-top: 1rem;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            margin-right: 2rem;
+            cursor: pointer;
+        }
+
+        .avatar-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: filter 0.3s ease;
+        }
+
+        .avatar-wrapper:hover .avatar-img {
+            filter: brightness(0.8);
+        }
+
+        .upload-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .avatar-wrapper:hover .upload-overlay {
+            opacity: 1;
+        }
+
+        .verified-badge {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: #10B981;
+            color: white;
+            border-radius: 50%;
+            padding: 4px;
+            border: 2px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .profile-header-info {
+            flex: 1;
+        }
+
+        .profile-name-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-name-row h2 {
+            font-size: 1.8rem;
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .role-badge {
+            background: #EFF6FF;
+            color: #3B82F6;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .profile-meta-row {
+            display: flex;
+            gap: 1.5rem;
+            color: #6B7280;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+        
+        .profile-meta-row div {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .completion-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #F9FAFB;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #E5E7EB;
+        }
+
+        .circular-progress {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: conic-gradient(#10B981 100%, #E5E7EB 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #10B981;
+            font-size: 0.9rem;
+            position: relative;
+        }
+        .circular-progress::before {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            background: #F9FAFB;
+            border-radius: 50%;
+            z-index: 0;
+        }
+        .circular-progress span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .completion-text h4 {
+            color: #111827;
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+        }
+        .completion-text p {
+            color: #6B7280;
+            font-size: 0.8rem;
+        }
+
+        /* Two Column Layout */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+            .profile-banner {
+                flex-direction: column;
+                text-align: center;
+            }
+            .avatar-wrapper {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+            .profile-meta-row {
+                justify-content: center;
+            }
+            .completion-status {
+                margin-top: 1.5rem;
+            }
+        }
+
+        /* Cards */
+        .info-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid #F3F4F6;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 1.5rem;
+        }
+        .card-title-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card-title i {
+            color: #3B82F6;
+        }
+
+        /* Key Value Rows */
+        .kv-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #F3F4F6;
+            font-size: 0.9rem;
+        }
+        .kv-row:last-child {
+            border-bottom: none;
+        }
+        .kv-key {
+            color: #6B7280;
+        }
+        .kv-val {
+            color: #111827;
+            font-weight: 500;
+        }
+        .status-badge.enrolled {
+            color: #10B981;
+            background: #ECFDF5;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        /* Personal & Family Split */
+        .split-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 600px) {
+            .split-details { grid-template-columns: 1fr; }
+        }
+
+        .section-heading {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #9CA3AF;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+            align-items: flex-start;
+        }
+        .detail-item i {
+            color: #9CA3AF;
+            margin-top: 0.2rem;
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+        .detail-text h5 {
+            color: #6B7280;
+            font-size: 0.8rem;
+            margin-bottom: 0.1rem;
+            font-weight: 400;
+        }
+        .detail-text p {
+            color: #111827;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .doc-cards {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .doc-card {
+            background: #F9FAFB;
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+            min-width: 200px;
+        }
+        .doc-icon {
+            background: #EFF6FF;
+            color: #3B82F6;
+            padding: 0.6rem;
+            border-radius: 8px;
+        }
+        .doc-info { flex: 1; }
+        .doc-info h4 { font-size: 0.9rem; color: #111827; }
+        .doc-info p { font-size: 0.8rem; color: #6B7280; }
+        .doc-action {
+            color: #111827;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        /* Edit Form Elements */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+            color: #374151;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #3B82F6;
+        }
+        
+        .view-mode, .edit-mode {
+            display: none;
+        }
+        .active-mode {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <h1 class="page-title">My Profile</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=User&background=3B82F6&color=fff" alt="Profile" class="avatar" id="navAvatar">
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-scrollable">
+                <div class="profile-wrapper">
+                    
+                    <!-- Top Banner -->
+                    <div class="profile-banner">
+                        <div class="avatar-wrapper" onclick="document.getElementById('avatarInput').click()">
+                            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200" alt="Avatar" class="avatar-img" id="displayAvatar">
+                            <div class="upload-overlay">
+                                <i data-lucide="camera" style="width: 24px; height: 24px;"></i>
+                            </div>
+                            <input type="file" id="avatarInput" style="display: none;" accept="image/*">
+                            <div class="verified-badge">
+                                <i data-lucide="check" style="width: 14px; height: 14px;"></i>
+                            </div>
+                        </div>
+                        <div class="profile-header-info">
+                            <div class="profile-name-row">
+                                <h2 id="dispName">User Name</h2>
+                                <span class="role-badge" id="dispRole">Student</span>
+                            </div>
+                            <div class="profile-meta-row" id="profileMetaRow">
+                                <div><i data-lucide="graduation-cap"></i> <span id="dispCourse">Btech - CSE</span></div>
+                                <div><i data-lucide="building-2"></i> <span id="dispDept">SOET</span></div>
+                                <div><i data-lucide="hash"></i> <span id="dispRoll">Roll: --</span></div>
+                            </div>
+                            <div class="profile-meta-row" id="nonStudentMeta" style="display: none;">
+                                <div><i data-lucide="building"></i> <span id="dispOrg">--</span></div>
+                            </div>
+                        </div>
+                        <div class="completion-status" id="completionStatusBox">
+                            <div class="circular-progress" id="progressCircle"><span>0%</span></div>
+                            <div class="completion-text">
+                                <h4>Profile</h4>
+                                <p id="progressText">Incomplete</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-grid" id="mainProfileGrid">
+                        <!-- Left Column -->
+                        <div style="display: flex; flex-direction: column; gap: 1.5rem;" id="leftColumn">
+                            <!-- Academic Summary (Mentee Only) -->
+                            <div class="info-card student-only-card" id="academicSummaryCard">
+                                <div class="card-title">
+                                    <div class="card-title-left"><i data-lucide="book-open"></i> Academic Summary</div>
+                                </div>
+                                <div class="kv-row">
+                                    <span class="kv-key">Batch</span>
+                                    <span class="kv-val" id="dispBatch">--</span>
+                                </div>
+                                <div class="kv-row">
+                                    <span class="kv-key">Semester</span>
+                                    <span class="kv-val" id="dispSem">--</span>
+                                </div>
+                                <div class="kv-row">
+                                    <span class="kv-key">Section</span>
+                                    <span class="kv-val" id="dispSec">--</span>
+                                </div>
+                                <div class="kv-row">
+                                    <span class="kv-key">Session</span>
+                                    <span class="kv-val" id="dispSession">--</span>
+                                </div>
+                                <div class="kv-row">
+                                    <span class="kv-key">Status</span>
+                                    <span class="kv-val status-badge enrolled">Enrolled</span>
+                                </div>
+                            </div>
+
+                            <!-- Professional Summary (Admin/Mentor Only) -->
+                            <div class="info-card non-student-only-card" id="proSummaryCard" style="display: none;">
+                                <div class="card-title">
+                                    <div class="card-title-left"><i data-lucide="briefcase"></i> Professional Summary</div>
+                                </div>
+                                <div style="color: #6B7280; font-size: 0.9rem; line-height: 1.5;" id="dispBio">
+                                    --
+                                </div>
+                            </div>
+
+                            <!-- Account Info -->
+                            <div class="info-card">
+                                <div class="card-title">
+                                    <div class="card-title-left"><i data-lucide="shield-check"></i> Account Info</div>
+                                </div>
+                                <div class="detail-item" style="margin-bottom: 0.8rem;">
+                                    <i data-lucide="clock"></i>
+                                    <div class="detail-text">
+                                        <h5>First Login (Created At)</h5>
+                                        <p id="dispCreated">--</p>
+                                    </div>
+                                </div>
+                                <div class="detail-item" style="margin-bottom: 0.8rem;">
+                                    <i data-lucide="calendar"></i>
+                                    <div class="detail-text">
+                                        <h5>Last Updated</h5>
+                                        <p id="dispUpdated">--</p>
+                                    </div>
+                                </div>
+                                <div class="detail-item" style="margin-bottom: 0;">
+                                    <i data-lucide="refresh-cw"></i>
+                                    <div class="detail-text">
+                                        <h5>Update Count</h5>
+                                        <p id="dispUpdateCount">0 Times</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                            
+                            <!-- Personal & Family View Mode -->
+                            <div class="info-card view-mode active-mode" id="viewCard">
+                                <div class="card-title">
+                                    <div id="personalCardTitle">Personal & Family Details</div>
+                                    <button class="btn btn-outline" id="editBtn" style="padding: 0.4rem 1rem; font-size: 0.85rem;"><i data-lucide="edit-2" class="icon-sm"></i> Edit Profile</button>
+                                </div>
+                                
+                                <div class="split-details" id="viewSplit">
+                                    <div>
+                                        <h4 class="section-heading">Contact Information</h4>
+                                        <div class="detail-item">
+                                            <i data-lucide="mail"></i>
+                                            <div class="detail-text">
+                                                <h5>Email Address</h5>
+                                                <p id="dispEmail">--</p>
+                                            </div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i data-lucide="phone"></i>
+                                            <div class="detail-text">
+                                                <h5>Phone Number</h5>
+                                                <p id="dispPhone">--</p>
+                                            </div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i data-lucide="home"></i>
+                                            <div class="detail-text">
+                                                <h5>Local Address</h5>
+                                                <p id="dispLocal">--</p>
+                                            </div>
+                                        </div>
+                                        <div class="detail-item student-only-group">
+                                            <i data-lucide="map-pin"></i>
+                                            <div class="detail-text">
+                                                <h5>Permanent Address</h5>
+                                                <p id="dispPerm">--</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="familyInfoCol" style="border-left: 1px solid #F3F4F6; padding-left: 2rem;">
+                                        <h4 class="section-heading">Family Information</h4>
+                                        <div class="detail-item">
+                                            <i data-lucide="user"></i>
+                                            <div class="detail-text">
+                                                <h5>Father's Name</h5>
+                                                <p id="dispFather">--</p>
+                                            </div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i data-lucide="user"></i>
+                                            <div class="detail-text">
+                                                <h5>Mother's Name</h5>
+                                                <p id="dispMother">--</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Edit Form Mode -->
+                            <div class="info-card edit-mode" id="editCard">
+                                <div class="card-title">
+                                    <div>Update Profile Details</div>
+                                </div>
+                                <form id="profileForm">
+                                    
+                                    <!-- Non-Student Bio/Org -->
+                                    <div id="nonStudentFormSection" style="display: none;">
+                                        <h4 class="section-heading">Professional Information</h4>
+                                        <div class="form-grid">
+                                            <div class="form-group"><label>Full Name</label><input type="text" id="inpNamePro"></div>
+                                            <div class="form-group"><label>Institution / Organization</label><input type="text" id="inpOrg" placeholder="e.g. ITM University"></div>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 1rem;"><label>Short Bio</label><textarea id="inpBio" rows="3" style="width: 100%; border: 1px solid #D1D5DB; border-radius: 6px; padding: 0.6rem; font-family: inherit; font-size: 0.9rem;" placeholder="Tell us about your expertise..."></textarea></div>
+                                    </div>
+
+                                    <!-- Student Academic -->
+                                    <div id="academicFormSection">
+                                        <h4 class="section-heading">Academic Information</h4>
+                                        <div class="form-grid">
+                                            <div class="form-group"><label>Full Name</label><input type="text" id="inpName"></div>
+                                            <div class="form-group"><label>Course & Specialization</label><input type="text" id="inpCourse" placeholder="e.g. Btech - CSE"></div>
+                                            <div class="form-group"><label>Department</label><input type="text" id="inpDept" placeholder="e.g. SOET"></div>
+                                            <div class="form-group"><label>Roll Number / ID</label><input type="text" id="inpRoll" placeholder="e.g. BETN1CS23017"></div>
+                                            <div class="form-group"><label>Batch</label><input type="text" id="inpBatch" placeholder="e.g. 2023-2027"></div>
+                                            <div class="form-group"><label>Semester</label><input type="text" id="inpSem" placeholder="e.g. 6th Semester"></div>
+                                            <div class="form-group"><label>Section</label><input type="text" id="inpSec" placeholder="e.g. A"></div>
+                                            <div class="form-group"><label>Session</label><input type="text" id="inpSession" placeholder="e.g. jan-june-2026"></div>
+                                        </div>
+                                    </div>
+
+                                    <h4 class="section-heading" style="margin-top: 1rem;" id="personalHeading">Personal & Family</h4>
+                                    <div class="form-grid" id="personalGrid">
+                                        <div class="form-group"><label>Email Address</label><input type="email" id="inpEmail" required></div>
+                                        <div class="form-group"><label>Phone Number</label><input type="text" id="inpPhone" required></div>
+                                        <div class="form-group"><label>Location Address</label><input type="text" id="inpLocal"></div>
+                                        <div class="form-group student-only-group"><label>Permanent Address</label><input type="text" id="inpPerm"></div>
+                                        <div class="form-group student-only-group"><label>Father's Name</label><input type="text" id="inpFather"></div>
+                                        <div class="form-group student-only-group"><label>Mother's Name</label><input type="text" id="inpMother"></div>
+                                    </div>
+
+                                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: flex-end;">
+                                        <button type="button" class="btn btn-outline" id="cancelBtn">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Documents Section -->
+                            <div class="info-card student-only-card" id="documentsCard">
+                                <div class="card-title">
+                                    <div class="card-title-left"><i data-lucide="file-warning"></i> Documents</div>
+                                </div>
+                                <div class="doc-cards">
+                                    <div class="doc-card">
+                                        <i data-lucide="layout-grid" class="doc-icon"></i>
+                                        <div class="doc-info">
+                                            <h4>10th Marksheet</h4>
+                                            <p>Uploaded</p>
+                                        </div>
+                                        <a href="#" class="doc-action">View</a>
+                                    </div>
+                                    <div class="doc-card">
+                                        <i data-lucide="layout-grid" class="doc-icon"></i>
+                                        <div class="doc-info">
+                                            <h4>12th Marksheet</h4>
+                                            <p>Uploaded</p>
+                                        </div>
+                                        <a href="#" class="doc-action">View</a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Ensure app.js loads first so routing and sidebar generate correctly -->
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const role = localStorage.getItem('userRole') || 'mentee';
+            document.getElementById('dispRole').textContent = role.charAt(0).toUpperCase() + role.slice(1);
+            
+            const isComplete = localStorage.getItem('profileComplete') === 'true';
+            
+            // Check Account Initialization
+            if (!localStorage.getItem('accountCreatedAt')) {
+                localStorage.setItem('accountCreatedAt', new Date().toLocaleDateString());
+            }
+            if (!localStorage.getItem('accountUpdateCount')) {
+                localStorage.setItem('accountUpdateCount', '0');
+            }
+
+            // DOM Elements
+            const viewCard = document.getElementById('viewCard');
+            const editCard = document.getElementById('editCard');
+            const form = document.getElementById('profileForm');
+            
+            // Configure Layout based on Role
+            if (role !== 'mentee') {
+                // Hide student meta row in banner
+                document.getElementById('profileMetaRow').style.display = 'none';
+                
+                // Show Non-student meta row (Org)
+                document.getElementById('nonStudentMeta').style.display = 'flex';
+                
+                // Hide Profile Completion Status Box
+                document.getElementById('completionStatusBox').style.display = 'none';
+                
+                // Left Column Cards
+                document.getElementById('academicSummaryCard').style.display = 'none';
+                document.getElementById('proSummaryCard').style.display = 'block';
+                
+                // Family column in view mode
+                document.getElementById('familyInfoCol').style.display = 'none';
+                document.getElementById('viewSplit').style.gridTemplateColumns = '1fr';
+                
+                // Form sections
+                document.getElementById('academicFormSection').style.display = 'none';
+                document.getElementById('nonStudentFormSection').style.display = 'block';
+                
+                // Groups
+                document.querySelectorAll('.student-only-group').forEach(el => el.style.display = 'none');
+                
+                // Left Document card
+                document.getElementById('documentsCard').style.display = 'none';
+
+                // Change Form Headings
+                document.getElementById('personalHeading').textContent = 'Contact Information';
+                document.getElementById('personalCardTitle').textContent = 'Contact Information';
+            }
+
+            function toggleMode(toEdit) {
+                if(toEdit) {
+                    viewCard.classList.remove('active-mode');
+                    editCard.classList.add('active-mode');
+                } else {
+                    editCard.classList.remove('active-mode');
+                    viewCard.classList.add('active-mode');
+                }
+            }
+
+            function updateProgress() {
+                let fields = [];
+                if (role === 'mentee') {
+                    fields = ['inpName', 'inpCourse', 'inpDept', 'inpRoll', 'inpBatch', 'inpSem', 'inpSec', 'inpSession', 'inpEmail', 'inpPhone', 'inpLocal', 'inpPerm', 'inpFather', 'inpMother'];
+                } else {
+                    fields = ['inpNamePro', 'inpOrg', 'inpBio', 'inpEmail', 'inpPhone', 'inpLocal'];
+                }
+                
+                let filled = 0;
+                fields.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && el.value.trim() !== '') {
+                        filled++;
+                    }
+                });
+                
+                const percentage = Math.round((filled / fields.length) * 100);
+                
+                const circle = document.getElementById('progressCircle');
+                const pText = document.getElementById('progressText');
+                
+                if (percentage === 100) {
+                    circle.style.background = `conic-gradient(#10B981 100%, #E5E7EB 0)`;
+                    circle.innerHTML = `<span>100%</span>`;
+                    pText.textContent = 'Completed';
+                } else if (percentage >= 50) {
+                    circle.style.background = `conic-gradient(#F59E0B ${percentage}%, #E5E7EB 0)`;
+                    circle.innerHTML = `<span style="color:#F59E0B">${percentage}%</span>`;
+                    pText.textContent = 'In Progress';
+                } else {
+                    circle.style.background = `conic-gradient(#EF4444 ${percentage}%, #E5E7EB 0)`;
+                    circle.innerHTML = `<span style="color:#EF4444">${percentage}%</span>`;
+                    pText.textContent = 'Incomplete';
+                }
+            }
+
+            const profileKey = 'profileData_' + role;
+
+            function loadDataToUI() {
+                const data = JSON.parse(localStorage.getItem(profileKey) || '{}');
+                
+                // Account Timeline Data
+                const createdDateStr = localStorage.getItem('accountCreatedAt_' + role) || new Date().toLocaleDateString();
+                const updateCountStr = localStorage.getItem('accountUpdateCount_' + role) || '0';
+                
+                if (!localStorage.getItem('accountCreatedAt_' + role)) {
+                    localStorage.setItem('accountCreatedAt_' + role, createdDateStr);
+                }
+
+                document.getElementById('dispCreated').textContent = createdDateStr;
+                document.getElementById('dispUpdated').textContent = data.updatedAt || createdDateStr;
+                document.getElementById('dispUpdateCount').textContent = updateCountStr + (updateCountStr === '1' ? ' Time' : ' Times');
+
+                // Profile Image Logic
+                const defaultAvatar = `https://ui-avatars.com/api/?name=${data.name || role}&background=3B82F6&color=fff`;
+                const savedImage = data.profileImage;
+                
+                document.getElementById('displayAvatar').src = savedImage || `https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200`;
+                document.getElementById('navAvatar').src = savedImage || defaultAvatar;
+
+                // Display text
+                document.getElementById('dispName').textContent = data.name || 'Your Name';
+                
+                if (role === 'mentee') {
+                    document.getElementById('dispCourse').textContent = data.course || '--';
+                    document.getElementById('dispDept').textContent = data.dept || '--';
+                    document.getElementById('dispRoll').textContent = data.roll ? `Roll: ${data.roll}` : 'Roll: --';
+                    document.getElementById('dispBatch').textContent = data.batch || '--';
+                    document.getElementById('dispSem').textContent = data.sem || '--';
+                    document.getElementById('dispSec').textContent = data.sec || '--';
+                    document.getElementById('dispSession').textContent = data.session || '--';
+                    document.getElementById('dispPerm').textContent = data.perm || '--';
+                    document.getElementById('dispFather').textContent = data.father || '--';
+                    document.getElementById('dispMother').textContent = data.mother || '--';
+                } else {
+                    document.getElementById('dispOrg').textContent = data.org || '--';
+                    document.getElementById('dispBio').textContent = data.bio || '--';
+                }
+                
+                document.getElementById('dispEmail').textContent = data.email || '--';
+                document.getElementById('dispPhone').textContent = data.phone || '--';
+                document.getElementById('dispLocal').textContent = data.local || '--';
+
+                // Populate Form Inputs
+                if (role === 'mentee') {
+                    document.getElementById('inpName').value = data.name || '';
+                    document.getElementById('inpCourse').value = data.course || '';
+                    document.getElementById('inpDept').value = data.dept || '';
+                    document.getElementById('inpRoll').value = data.roll || '';
+                    document.getElementById('inpBatch').value = data.batch || '';
+                    document.getElementById('inpSem').value = data.sem || '';
+                    document.getElementById('inpSec').value = data.sec || '';
+                    document.getElementById('inpSession').value = data.session || '';
+                    document.getElementById('inpPerm').value = data.perm || '';
+                    document.getElementById('inpFather').value = data.father || '';
+                    document.getElementById('inpMother').value = data.mother || '';
+                } else {
+                    document.getElementById('inpNamePro').value = data.name || '';
+                    document.getElementById('inpOrg').value = data.org || '';
+                    document.getElementById('inpBio').value = data.bio || '';
+                }
+                
+                document.getElementById('inpEmail').value = data.email || '';
+                document.getElementById('inpPhone').value = data.phone || '';
+                document.getElementById('inpLocal').value = data.local || '';
+
+                updateProgress(); // Initial Progress Calc
+            }
+
+            loadDataToUI();
+            if(!localStorage.getItem('profileComplete_' + role)) {
+                toggleMode(true);
+            }
+
+            // Real-time progress updates when user types
+            document.querySelectorAll('#profileForm input, #profileForm textarea').forEach(el => {
+                el.addEventListener('input', updateProgress);
+            });
+
+            document.getElementById('editBtn').addEventListener('click', () => toggleMode(true));
+            document.getElementById('cancelBtn').addEventListener('click', () => {
+                if(!localStorage.getItem('profileComplete_' + role)) {
+                    alert("You must complete your profile first!");
+                } else {
+                    // Reset fields back to saved data just in case
+                    loadDataToUI();
+                    toggleMode(false);
+                }
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                let data = JSON.parse(localStorage.getItem(profileKey) || '{}');
+                
+                data.email = document.getElementById('inpEmail').value;
+                data.phone = document.getElementById('inpPhone').value;
+                data.local = document.getElementById('inpLocal').value;
+                data.updatedAt = new Date().toLocaleDateString();
+
+                if (role === 'mentee') {
+                    data.name = document.getElementById('inpName').value;
+                    data.course = document.getElementById('inpCourse').value;
+                    data.dept = document.getElementById('inpDept').value;
+                    data.roll = document.getElementById('inpRoll').value;
+                    data.batch = document.getElementById('inpBatch').value;
+                    data.sem = document.getElementById('inpSem').value;
+                    data.sec = document.getElementById('inpSec').value;
+                    data.session = document.getElementById('inpSession').value;
+                    data.perm = document.getElementById('inpPerm').value;
+                    data.father = document.getElementById('inpFather').value;
+                    data.mother = document.getElementById('inpMother').value;
+                } else {
+                    data.name = document.getElementById('inpNamePro').value;
+                    data.org = document.getElementById('inpOrg').value;
+                    data.bio = document.getElementById('inpBio').value;
+                }
+
+                localStorage.setItem(profileKey, JSON.stringify(data));
+                
+                const wasComplete = localStorage.getItem('profileComplete_' + role) === 'true';
+                localStorage.setItem('profileComplete_' + role, 'true');
+                
+                const prevCount = parseInt(localStorage.getItem('accountUpdateCount_' + role) || '0', 10);
+                localStorage.setItem('accountUpdateCount_' + role, (prevCount + 1).toString());
+                
+                updateProgress();
+                
+                if (role === 'mentee') {
+                    if (document.getElementById('progressCircle').textContent.includes('100%')) {
+                        alert('Profile fully updated!');
+                    } else {
+                        alert('Profile updated, but still incomplete.');
+                    }
+                } else {
+                    alert('Profile updated successfully!');
+                }
+                
+                if(!wasComplete) {
+                    if (role === 'admin') window.location.href = 'admin-dashboard.html';
+                    else if (role === 'mentor') window.location.href = 'mentor-dashboard.html';
+                    else window.location.href = 'student-dashboard.html';
+                } else {
+                    toggleMode(false);
+                    loadDataToUI();
+                }
+            });
+            
+            // Avatar Upload Logic
+            const avatarInput = document.getElementById('avatarInput');
+            avatarInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.size > 2 * 1024 * 1024) { // 2MB limit for localStorage
+                        alert("Image size is too large! Please select an image under 2MB.");
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const base64Image = event.target.result;
+                        
+                        // Update UI immediately
+                        document.getElementById('displayAvatar').src = base64Image;
+                        document.getElementById('navAvatar').src = base64Image;
+                        
+                        // Save to localStorage
+                        let data = JSON.parse(localStorage.getItem(profileKey) || '{}');
+                        data.profileImage = base64Image;
+                        localStorage.setItem(profileKey, JSON.stringify(data));
+                        
+                        alert("Profile picture updated successfully!");
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+    </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Dashboard - SmartEdu System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <h1 class="page-title">Mentor Dashboard</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=Mentor+One&background=10B981&color=fff" alt="Profile" class="avatar">
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-scrollable">
+                <div class="summary-cards mb-2rem">
+                    <!-- Mentor Stats -->
+                    <div class="stat-card">
+                        <div class="stat-icon bg-blue-100"><i data-lucide="users"></i></div>
+                        <div class="stat-info">
+                            <p>Assigned Students</p>
+                            <h3>12</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon bg-green-100"><i data-lucide="clipboard-check"></i></div>
+                        <div class="stat-info">
+                            <p>Tasks Reviewed</p>
+                            <h3>145</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <h3 class="card-heading">Assigned Students</h3>
+                    <div class="table-responsive">
+                        <table class="performance-table">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Performance</th>
+                                    <th>Attendance</th>
+                                    <th>Remarks/Feedback</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Jane Doe</td>
+                                    <td><span class="status-badge excellent">92%</span></td>
+                                    <td>95%</td>
+                                    <td><button class="btn btn-outline btn-sm">Add Remark</button></td>
+                                </tr>
+                                <tr>
+                                    <td>John Smith</td>
+                                    <td><span class="status-badge good">85%</span></td>
+                                    <td>88%</td>
+                                    <td><button class="btn btn-outline btn-sm">Add Remark</button></td>
+                                </tr>
+                                <tr>
+                                    <td>Alice Johnson</td>
+                                    <td><span class="status-badge average">60%</span></td>
+                                    <td>75%</td>
+                                    <td><button class="btn btn-outline btn-sm">Add Remark</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Common Script for Role-based Navigation -->
+    <script src="app.js"></script>
+</body>
+</html>

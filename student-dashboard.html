@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - SmartEdu System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <h1 class="page-title">Student Dashboard</h1>
+                </div>
+                <div class="nav-right">
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=Jane+Doe&background=3B82F6&color=fff" alt="Profile" class="avatar">
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-scrollable">
+                <div class="summary-cards mb-2rem">
+                    <div class="stat-card cursor-pointer" onclick="window.location.href='notice-board.html'">
+                        <div class="stat-icon bg-yellow-100"><i data-lucide="bell"></i></div>
+                        <div class="stat-info">
+                            <p>New Notices</p>
+                            <h3>4</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card cursor-pointer" onclick="window.location.href='placements.html'">
+                        <div class="stat-icon bg-blue-100"><i data-lucide="briefcase"></i></div>
+                        <div class="stat-info">
+                            <p>Available Internships</p>
+                            <h3>15</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card cursor-pointer" onclick="window.location.href='performance.html'">
+                        <div class="stat-icon bg-green-100"><i data-lucide="trending-up"></i></div>
+                        <div class="stat-info">
+                            <p>Avg Performance</p>
+                            <h3>85%</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-top: 2rem;">
+                    <div class="table-card">
+                        <h3 class="card-heading">Welcome back, Jane!</h3>
+                        <p class="text-muted-p">Your mentoring sessions are on track. Make sure to check the latest notices and available placement opportunities from the sidebar navigation. Monitor your performance securely inside the Performance module.</p>
+                        
+                        <div style="margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div style="padding: 1rem; background: #EEF2FF; border-radius: 12px; border: 1px solid #C7D2FE;">
+                                <h4 style="font-size: 0.9rem; color: #4338CA; margin-bottom: 0.5rem;">Next Session</h4>
+                                <p style="font-size: 0.85rem; color: #6366F1; font-weight: 600;">Tomorrow, 10:00 AM</p>
+                            </div>
+                            <div style="padding: 1rem; background: #ECFDF5; border-radius: 12px; border: 1px solid #A7F3D0;">
+                                <h4 style="font-size: 0.9rem; color: #065F46; margin-bottom: 0.5rem;">Pending Tasks</h4>
+                                <p style="font-size: 0.85rem; color: #059669; font-weight: 600;">2 Assignments</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Panel -->
+                    <div class="table-card" style="padding: 1.5rem;">
+                        <h3 class="card-heading" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                            <i data-lucide="activity" style="color: #3b82f6;"></i>
+                            Recent Activity
+                        </h3>
+                        <div id="recentActivityList" style="display: flex; flex-direction: column; gap: 1rem;">
+                            <!-- Activity logic appended here via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Common Script for Role-based Navigation -->
+    <script src="app.js"></script>
+    <style>
+        .activity-item { display: flex; align-items: flex-start; gap: 0.75rem; padding-bottom: 1rem; border-bottom: 1px solid #f1f5f9; }
+        .activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .activity-icon { flex-shrink: 0; display:flex; align-items:center; justify-content:center; width: 32px; height: 32px; border-radius: 50%; }
+        .activity-info h4 { margin: 0; font-size: 0.85rem; font-weight: 500; color: #1e293b; }
+        .activity-info p { margin: 0.2rem 0 0 0; font-size: 0.75rem; color: #64748b; }
+        .bg-blue-100 { background-color: #dbeafe; }
+        .bg-green-100 { background-color: #dcfce7; }
+        .bg-purple-100 { background-color: #f3e8ff; }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const recentActivityList = document.getElementById('recentActivityList');
+            
+            function renderActivities() {
+                const activities = JSON.parse(localStorage.getItem('smartedu_activities') || '[]');
+                recentActivityList.innerHTML = '';
+                
+                if (activities.length === 0) {
+                    recentActivityList.innerHTML = '<p style="text-align:center; padding: 1rem; color: #94a3b8; font-size: 0.85rem;">No recent activity.</p>';
+                } else {
+                    activities.forEach(act => {
+                        let colorStr = 'bg-blue-100';
+                        let textcStr = '#2563eb';
+                        let iconStr = 'activity';
+                        
+                        if(act.type === 'application') { colorStr = 'bg-purple-100'; textcStr = '#9333ea'; iconStr = 'file-check'; }
+                        if(act.type === 'placement') { colorStr = 'bg-green-100'; textcStr = '#16a34a'; iconStr = 'briefcase'; }
+                        
+                        const timeMs = new Date(act.time).getTime();
+                        const diffMins = Math.floor((Date.now() - timeMs) / 60000);
+                        const timeString = diffMins < 1 ? 'Just now' : diffMins < 60 ? diffMins + 'm ago' : Math.floor(diffMins / 60) + 'h ago';
+
+                        const actEl = document.createElement('div');
+                        actEl.className = 'activity-item';
+                        actEl.innerHTML = `
+                            <div class="activity-icon ${colorStr}">
+                                <i data-lucide="${iconStr}" style="width:16px; height:16px; color: ${textcStr};"></i>
+                            </div>
+                            <div class="activity-info">
+                                <h4>${act.type.charAt(0).toUpperCase() + act.type.slice(1)}</h4>
+                                <p>${act.message} &bull; ${timeString}</p>
+                            </div>
+                        `;
+                        recentActivityList.appendChild(actEl);
+                    });
+                }
+                if (window.lucide) lucide.createIcons();
+            }
+
+            renderActivities();
+            // Refresh every 30 seconds
+            setInterval(renderActivities, 30000);
+        });
+    </script>
+</body>
+</html>
